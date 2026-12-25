@@ -92,7 +92,7 @@ test('runs the research agent and updates the CRM only after approval', async ({
   await register(page)
   await addLead(page)
   await page.getByRole('button', { name: 'Run agent' }).click()
-  await expect(page.getByText('Waiting approval')).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByText('Waiting approval').first()).toBeVisible({ timeout: 25_000 })
   await expect(page.getByRole('listitem').filter({ hasText: /^CRM update/ })).toContainText('Pending')
   await page.getByRole('button', { name: 'Approve and update CRM' }).click()
   await expect(page.getByText('Lead created in the demo CRM.')).toBeVisible()

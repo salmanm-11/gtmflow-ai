@@ -64,6 +64,8 @@ def check_database() -> dict[str, Any]:
 
 
 def check_redis() -> dict[str, Any]:
+    if not get_settings().redis_url:
+        return {"status": "not_used", "detail": "The optional cache is off"}
     started = time.perf_counter()
     try:
         redis_client().ping()
@@ -75,7 +77,7 @@ def check_redis() -> dict[str, Any]:
 
 def check_worker() -> dict[str, Any]:
     if get_settings().task_mode != "celery":
-        return {"status": "healthy", "detail": "Tasks run inside the API process"}
+        return {"status": "healthy", "detail": "Tasks finish inside each request" if get_settings().task_mode == "eager" else "Tasks run inside the API process"}
     from app.workers.celery_app import celery
 
     try:

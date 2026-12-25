@@ -9,6 +9,8 @@
 3. Optional: add `CRON_SECRET`, a random value. Without it the daily jobs are refused.
 4. Deploy. The build applies migrations and creates the demo data.
 
+Redis is not needed: the cache is off, and rate limits are counted separately in each running function.
+
 Limits: schedules run once a day on the free plan, uploads are limited to 4 MB, and Vercel Services is a beta feature. `SECRET_KEY` is derived from `DATABASE_URL` unless you set it, so changing the database password then also changes the lead webhook secrets. Preview deployments use the same database if they get the same `DATABASE_URL`.
 
 ## Option B: one container on Render, database on Neon

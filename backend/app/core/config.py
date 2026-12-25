@@ -69,7 +69,8 @@ class Settings(BaseSettings):
         site = f"https://{os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') or os.environ.get('VERCEL_URL', 'localhost')}"
         defaults: dict[str, Any] = {
             "environment": "production", "task_mode": "eager", "cookie_secure": True, "db_pool_size": 3,
-            "frontend_url": site, "public_api_url": site, "max_upload_mb": 4,  # Vercel rejects larger requests
+            "frontend_url": site, "public_api_url": site, "redis_url": "",  # optional cache
+            "max_upload_mb": 4,  # Vercel rejects larger requests
         }
         if url := data.get("database_url"):  # the URL holds a random password, so the derived key is secret and stable
             defaults["secret_key"] = hashlib.sha256(f"gtmflow-secret-key:{url}".encode()).hexdigest()

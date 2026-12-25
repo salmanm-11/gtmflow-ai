@@ -203,3 +203,17 @@ def test_project_dependencies_match_the_lock_file():
     lock = set(re.findall(r"^([\w.-]+==[^\s;]+)", (root / "requirements.txt").read_text(), re.M))
     assert {re.sub(r"\[.*?\]", "", d) for d in project} <= lock
     assert len(project) == len((root / "requirements.in").read_text().split())
+
+
+def test_app_works_without_a_redis_address(api, monkeypatch):
+    from app.core.config import get_settings
+    from app.utils import cache
+
+    monkeypatch.setattr(get_settings(), "redis_url", "")
+    cache.client.cache_clear()
+    try:
+        assert api.ok("POST", "/research/generate", json={"company_name": "Acme"})["provider"] == "demo"
+        assert cache.hit_rate_limit("no-redis", 1) is False and cache.hit_rate_limit("no-redis", 1) is True
+        assert api.ok("GET", "/monitoring")["services"]["redis"]["status"] == "not_used"
+    finally:
+        cache.client.cache_clear()

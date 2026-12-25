@@ -17,6 +17,8 @@ log = logging.getLogger(__name__)
 
 @lru_cache
 def client() -> redis.Redis:
+    if not get_settings().redis_url:
+        raise redis.ConnectionError("Redis is not configured")
     return redis.Redis.from_url(get_settings().redis_url, socket_timeout=2,
                                 socket_connect_timeout=1, decode_responses=True, retry=Retry(NoBackoff(), 0))
 
@@ -33,7 +35,8 @@ def cache_set(key: str, value: Any, ttl: int) -> None:
     try:
         client().setex(key, ttl, json.dumps(value, default=str))
     except redis.RedisError:
-        log.warning("cache write skipped: redis unavailable")
+        if get_settings().redis_url:
+            log.warning("cache write skipped: redis unavailable")
 
 
 _local: dict[str, int] = {}

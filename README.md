@@ -2,6 +2,8 @@
 
 **Sales automation and data engineering platform.** GTMFlow AI imports and cleans leads, researches companies with Google Gemini, scores and routes prospects, keeps a CRM in sync and prepares outreach for a person to approve.
 
+**[Open the live demo](https://gtmflow-ai.vercel.app)** and choose **Explore the demo workspace**. No account is needed.
+
 ![Dashboard](docs/images/dashboard.png)
 
 > All companies and people in the screenshots are fictional. Without API keys the app runs in demo mode: AI answers, CRM and Slack are simulated and labelled as such.
@@ -123,7 +125,7 @@ curl -s http://localhost:3080/api/v1/auth/login -H 'Content-Type: application/js
 
 ## Tests and benchmarks
 
-229 backend tests with 96.7% coverage and 10 browser tests passed on 25 December 2026.
+230 backend tests with 96.7% coverage and 10 browser tests passed on 25 December 2026. The browser tests were also run against the live demo.
 
 | Measured on a Ryzen 7 7435HS laptop with Docker | Result |
 |---|---|

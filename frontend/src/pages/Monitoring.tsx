@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, FlaskConical, RotateCw, TriangleAlert } from 'lucide-react'
+import { CircleAlert, CircleCheck, CircleMinus, FlaskConical, RotateCw, TriangleAlert } from 'lucide-react'
 import { Empty, Loaded, PageHeader, Status } from '@/components/common'
 import { Badge, Button, Card, CardHeader } from '@/components/ui'
 import { useAction, useApi, useCan } from '@/hooks'
@@ -8,7 +8,7 @@ import { ago, dateTime, duration, every, label, number } from '@/utils'
 
 const NAMES: Record<string, string> = { api: 'API', database: 'Database', redis: 'Redis', worker: 'Background worker', gemini: 'Gemini API', hubspot: 'HubSpot API' }
 const ORDER = ['api', 'database', 'redis', 'worker', 'gemini', 'hubspot']
-const Icon = ({ s }: { s: Service }) => s.status === 'healthy' ? <CircleCheck className="size-5 text-good" /> : s.status === 'simulated' ? <FlaskConical className="size-5 text-brand-ink" /> : s.status === 'degraded' ? <TriangleAlert className="size-5 text-warn" /> : <CircleAlert className="size-5 text-bad" />
+const Icon = ({ s }: { s: Service }) => s.status === 'healthy' ? <CircleCheck className="size-5 text-good" /> : s.status === 'simulated' ? <FlaskConical className="size-5 text-brand-ink" /> : s.status === 'not_used' ? <CircleMinus className="size-5 text-ink-2" /> : s.status === 'degraded' ? <TriangleAlert className="size-5 text-warn" /> : <CircleAlert className="size-5 text-bad" />
 
 export default function Monitoring() {
   const can = useCan()
