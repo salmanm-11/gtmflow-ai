@@ -6,7 +6,7 @@ The root `Dockerfile` serves the API and frontend, and runs background tasks in 
 
 1. Create a project on [Neon](https://neon.com) and copy the **direct** connection string. The pooled one does not accept the timeout settings the app uses.
 2. On [Render](https://render.com), choose New > Blueprint and select this repository. `render.yaml` creates the web service and Redis.
-3. Paste the connection string as `DATABASE_URL`. Leave `GEMINI_API_KEY` empty for demo mode.
+3. Paste the connection string as `DATABASE_URL`. If your database is not in Singapore, first change `region` in `render.yaml` to the closest one.
 4. Open the service address after the health check passes. Migrations and demo data are applied at startup.
 
 Limits of the free plans, checked in December 2026 (they can change):

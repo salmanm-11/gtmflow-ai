@@ -5,6 +5,7 @@ services:
   - type: web
     name: gtmflow-ai
     runtime: docker
+    region: singapore # same region as the database; cannot be changed later
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health/ready
@@ -19,9 +20,9 @@ services:
       - { key: METRICS_TOKEN, generateValue: true }
       - { key: DATABASE_URL, sync: false } # Neon, direct connection string
       - { key: REDIS_URL, fromService: { type: keyvalue, name: gtmflow-redis, property: connectionString } }
-      - { key: GEMINI_API_KEY, sync: false }
   - type: keyvalue
     name: gtmflow-redis
+    region: singapore
     plan: free
     maxmemoryPolicy: noeviction
     ipAllowList: [] # private network only
