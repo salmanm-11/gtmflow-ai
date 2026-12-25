@@ -1,0 +1,88 @@
+name: gtmflow
+
+x-backend: &backend
+  build: { context: ./backend, target: runtime }
+  image: gtmflow-backend
+  environment: &env
+    DATABASE_URL: postgresql://gtmflow:${POSTGRES_PASSWORD:-gtmflow}@postgres:5432/gtmflow
+    REDIS_URL: redis://redis:6379/0
+    TASK_MODE: celery
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    APP_MODE: ${APP_MODE:-demo}
+    LIVE_WORKSPACE_SLUG: ${LIVE_WORKSPACE_SLUG:-}
+    SECRET_KEY: ${SECRET_KEY:-dev-only-secret-change-me}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3080}
+    PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:3080}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3080,http://localhost:5173}
+    FORWARDED_ALLOW_IPS: "*" # only reachable through the frontend container or this machine
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-helium}
+    GEMINI_GROUNDING: ${GEMINI_GROUNDING:-true}
+    GEMINI_MONTHLY_BUDGET_USD: ${GEMINI_MONTHLY_BUDGET_USD:-10}
+    HUBSPOT_ACCESS_TOKEN: ${HUBSPOT_ACCESS_TOKEN:-}
+    HUBSPOT_CLIENT_SECRET: ${HUBSPOT_CLIENT_SECRET:-}
+    SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    METRICS_TOKEN: ${METRICS_TOKEN:-}
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: gtmflow, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-gtmflow}", POSTGRES_DB: gtmflow }
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck: { test: [CMD-SHELL, pg_isready -U gtmflow -d gtmflow], interval: 3s, timeout: 3s, retries: 20 }
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, --appendonly, "yes", --maxmemory-policy, noeviction]
+    volumes: [redis-data:/data]
+    healthcheck: { test: [CMD, redis-cli, ping], interval: 3s, timeout: 3s, retries: 20 }
+    restart: unless-stopped
+
+  setup: # migrations and demo data, then exits
+    <<: *backend
+    command: [python, -m, app.cli, migrate, seed]
+    restart: "no"
+    depends_on: { postgres: { condition: service_healthy } }
+
+  backend:
+    <<: *backend
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    depends_on: { setup: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+
+  worker:
+    <<: *backend
+    command: [celery, -A, app.workers.celery_app, worker, --concurrency, "${WORKER_CONCURRENCY:-4}", --loglevel, warning]
+    stop_grace_period: 60s
+    healthcheck: { test: [CMD-SHELL, "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME -t 5"], interval: 60s, timeout: 15s, start_period: 20s }
+    depends_on: { setup: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+
+  beat:
+    <<: *backend
+    command: [celery, -A, app.workers.celery_app, beat, --schedule, /tmp/beat, --loglevel, warning]
+    healthcheck: { disable: true }
+    depends_on: { setup: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+
+  frontend:
+    build: ./frontend
+    image: gtmflow-frontend
+    ports: ["127.0.0.1:${WEB_PORT:-3080}:8080"]
+    depends_on: { backend: { condition: service_healthy } }
+    restart: unless-stopped
+
+  tools: # tests and benchmarks: docker compose --profile tools run --rm tools <command>
+    <<: *backend
+    build: { context: ./backend, target: dev }
+    image: gtmflow-tools
+    profiles: [tools]
+    restart: "no"
+    environment: { <<: *env, TEST_DATABASE_URL: "postgresql://gtmflow:${POSTGRES_PASSWORD:-gtmflow}@postgres:5432/gtmflow", TEST_REDIS_URL: "redis://redis:6379" }
+    volumes: [./scripts:/scripts:ro]
+    command: [pytest, -n, "4"]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+volumes:
+  postgres-data:
+  redis-data:

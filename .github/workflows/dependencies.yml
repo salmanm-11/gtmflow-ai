@@ -1,0 +1,20 @@
+name: Dependency check
+on:
+  push:
+    paths: ["backend/requirements*.txt", "frontend/package-lock.json"]
+  schedule: [{ cron: "0 6 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: read }
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pip-audit && pip-audit -r backend/requirements.txt --no-deps --disable-pip
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm audit --prefix frontend --omit=dev --audit-level=high

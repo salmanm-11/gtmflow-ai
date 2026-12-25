@@ -1,0 +1,27 @@
+# Render Blueprint: one web service (API, frontend, background tasks) and Redis.
+# PostgreSQL comes from Neon, because Render's free database expires after 30 days.
+# Guide: docs/deployment.md
+services:
+  - type: web
+    name: gtmflow-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    envVars:
+      - { key: ENVIRONMENT, value: production }
+      - { key: APP_MODE, value: demo }
+      - { key: TASK_MODE, value: inline }
+      - { key: STARTUP_SEED, value: "1" }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: DB_POOL_SIZE, value: "5" }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: METRICS_TOKEN, generateValue: true }
+      - { key: DATABASE_URL, sync: false } # Neon, direct connection string
+      - { key: REDIS_URL, fromService: { type: keyvalue, name: gtmflow-redis, property: connectionString } }
+      - { key: GEMINI_API_KEY, sync: false }
+  - type: keyvalue
+    name: gtmflow-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # private network only

@@ -1,0 +1,21 @@
+First Name,Last Name,Email,Job Title,Company,Website,Phone,Industry,Employees,Country,Annual Revenue,ID
+Lucas,Sharma,lucas.sharma@aster-analytics.example.com,Sales Manager,Aster Analytics,https://www.aster-analytics.example.com,+1 202 555 0168,Cybersecurity,51-200,United States,<$1M,syn-77-0
+Ethan,Rossi,ethan.rossi@blue-analytics.example.com,IT Manager,Blue Analytics,https://www.blue-analytics.example.com,,,5000+,Netherlands,,syn-77-1
+Yusuf,Larsen,yusuf.larsen@cobalt-analytics.example.com,Founder,Cobalt Analytics,https://www.cobalt-analytics.example.com,+1 202 555 0109,SaaS,201-500,India,,syn-77-2
+Kofi,Nasser,kofi.nasser@delta-analytics.example.com,RevOps Lead,Delta Analytics,https://www.delta-analytics.example.com,+1 202 555 0142,SaaS,5000+,United States,$1M-$10M,syn-77-3
+Lucas,Petrova,lucas.petrova@ember-analytics.example.com,VP of Sales,Ember Analytics,https://www.ember-analytics.example.com,+1 202 555 0168,E-commerce,501-1000,United States,$10M-$50M,syn-77-4
+Leila,Larsen,leila.larsen@aster-analytics.example.com,Finance Director,Aster Analytics,https://www.aster-analytics.example.com,+1 202 555 0170,Cybersecurity,51-200,United States,<$1M,syn-77-5
+Daniel,Dubois,daniel.dubois@blue-analytics.example.com,IT Manager,Blue Analytics,https://www.blue-analytics.example.com,,,5000+,Netherlands,$1M-$10M,syn-77-6
+Zara,Petrova,zara.petrova@cobalt-analytics.example.com,Founder,Cobalt Analytics,https://www.cobalt-analytics.example.com,+1 202 555 0131,SaaS,201-500,India,,syn-77-7
+Arjun,Khan,arjun.khan@delta-analytics.example.com,VP of Marketing,Delta Analytics,https://www.delta-analytics.example.com,+1 202 555 0149,SaaS,5000+,United States,,syn-77-8
+Noah,Bennett,noah.bennett@ember-analytics.example.com,Chief Revenue Officer,Ember Analytics,https://www.ember-analytics.example.com,+1 202 555 0195,E-commerce,501-1000,United States,$10M-$50M,syn-77-9
+Felix,Moreau,felix.moreau@aster-analytics.example.com,Founder,Aster Analytics,https://www.aster-analytics.example.com,+1 202 555 0172,Cybersecurity,51-200,United States,<$1M,syn-77-10
+Noah,Aziz,noah.aziz@blue-analytics.example.com,RevOps Lead,Blue Analytics,https://www.blue-analytics.example.com,+1 202 555 0183,Fintech,5000+,Netherlands,,syn-77-11
+Mateo,Dubois,mateo.dubois@cobalt-analytics.example.com,IT Manager,Cobalt Analytics,https://www.cobalt-analytics.example.com,,,201-500,India,$10M-$50M,syn-77-12
+Daniel,Weber,daniel.weber@delta-analytics.example.com,Chief Revenue Officer,Delta Analytics,https://www.delta-analytics.example.com,+1 202 555 0161,SaaS,5000+,United States,,syn-77-13
+Lucas,Sharma,  LUCAS.SHARMA@ASTER-ANALYTICS.EXAMPLE.COM ,Sales Manager,Aster Analytics,https://www.aster-analytics.example.com,+1 202 555 0168,Cybersecurity,51-200,United States,<$1M,syn-77-0
+Ethan,Rossi,ethan.rossi@blue-analytics.example.com,IT Manager,"Blue Analytics, Inc.",https://www.blue-analytics.example.com,,,5000+,Netherlands,,syn-77-1
+Yusuf,Larsen,,Founder,Cobalt Analytics,https://www.cobalt-analytics.example.com,+1 202 555 0109,SaaS,201-500,India,,syn-77-2
+Kofi,Nasser,not-an-email,RevOps Lead,Delta Analytics,https://www.delta-analytics.example.com,+1 202 555 0142,SaaS,5000+,United States,$1M-$10M,syn-77-3
+  Isla  ,Okafor,isla.okafor@ember-analytics.example.com,Head of Growth,Ember Analytics,https://www.ember-analytics.example.com,+1 202 555 0111,E-commerce,501-1000,United States,$10M-$50M,syn-77-14
+Ingrid,Moreau,,Chief Technology Officer,,,+1 202 555 0113,Cybersecurity,51-200,United States,<$1M,syn-77-15
