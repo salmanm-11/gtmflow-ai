@@ -5,7 +5,7 @@
 `vercel.json` deploys the frontend and API as one Vercel project. Serverless functions stop after each response, so background work finishes inside the request that starts it (`TASK_MODE=eager`), and Vercel calls `/api/v1/cron` once a day for scheduled jobs. The app applies its other production settings by itself when it runs on Vercel.
 
 1. On [Vercel](https://vercel.com), import this repository. Keep the root directory at the repository root and choose the **Services** framework preset.
-2. Provide `DATABASE_URL`: connect a Neon database under Storage, or add the connection string yourself. The region in `vercel.json` is Singapore (`sin1`); change it if your database is elsewhere.
+2. Provide `DATABASE_URL`: connect a Neon database under Storage, or add the connection string yourself. The region in `vercel.json` is Washington, D.C. (`iad1`); change it if your database is not in the eastern US.
 3. Optional: add `CRON_SECRET`, a random value. Without it the daily jobs are refused.
 4. Deploy. The build applies migrations and creates the demo data.
 
