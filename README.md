@@ -123,7 +123,7 @@ curl -s http://localhost:3080/api/v1/auth/login -H 'Content-Type: application/js
 
 ## Tests and benchmarks
 
-225 backend tests with 96.6% coverage and 10 browser tests passed on 25 December 2026.
+226 backend tests with 96.6% coverage and 10 browser tests passed on 25 December 2026.
 
 | Measured on a Ryzen 7 7435HS laptop with Docker | Result |
 |---|---|

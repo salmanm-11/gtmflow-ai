@@ -159,3 +159,10 @@ def test_seed_volumes_and_demo_login(client, db):
     assert demo("POST", "/auth/password", json={"current_password": DEMO_PASSWORD, "new_password": "long-enough-pw"}).status_code == 403
     assert {x["classification"] for x in demo.ok("GET", "/leads?page_size=200")["items"]} >= {"Warm", "Nurture"}
     reset_demo()
+
+
+def test_neon_pooled_url_uses_the_direct_host():
+    from app.core.config import Settings
+
+    url = Settings(database_url=" postgresql://u:p@ep-x-1-pooler.c-7.aws.neon.tech/db?sslmode=require\n").database_url
+    assert url == "postgresql+psycopg://u:p@ep-x-1.c-7.aws.neon.tech/db?sslmode=require"

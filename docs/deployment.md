@@ -4,7 +4,7 @@
 
 The root `Dockerfile` serves the API and frontend, and runs background tasks in the same process. In a local test with a 512 MB limit it used about 160 MB after startup.
 
-1. Create a project on [Neon](https://neon.com) and copy the **direct** connection string. The pooled one does not accept the timeout settings the app uses.
+1. Create a project on [Neon](https://neon.com) and copy the connection string. The app switches a pooled Neon address to the direct one, because the pooler does not accept its timeout settings.
 2. On [Render](https://render.com), choose New > Blueprint and select this repository. `render.yaml` creates the web service and Redis.
 3. Paste the connection string as `DATABASE_URL`. If your database is not in Singapore, first change `region` in `render.yaml` to the closest one.
 4. Open the service address after the health check passes. Migrations and demo data are applied at startup.

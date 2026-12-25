@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     @classmethod
     def _driver(cls, value: str) -> str:
         """Accept the postgres:// URLs that managed providers hand out."""
+        value = value.strip()
+        if ".neon.tech" in value:  # Neon's pooler rejects the timeout settings the app sends; use the direct host
+            value = value.replace("-pooler.", ".", 1)
         for prefix in ("postgres://", "postgresql://"):
             if value.startswith(prefix):
                 return "postgresql+psycopg://" + value[len(prefix) :]
