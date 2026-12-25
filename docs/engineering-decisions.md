@@ -20,3 +20,4 @@
 - **A failed AI call hid an alert.** Research and the high-priority alert shared one transaction. The AI part now runs in a savepoint, so the alert is always sent.
 - **Slow failure without Redis.** Default retries made pages wait. Redis calls now fail quickly, and the app continues without the cache.
 - **Login limits depended on the address.** An attacker could change addresses, so there is also a limit for each account.
+- **The site failed after a backend redeploy.** Nginx kept the old container address. It now looks the address up every few seconds.
