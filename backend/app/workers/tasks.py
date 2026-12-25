@@ -141,24 +141,28 @@ def cleanup() -> None:
         db.execute(delete(ErrorLog).where(ErrorLog.created_at < now - timedelta(days=30)))
 
 
-def scheduler_tick() -> dict[str, int]:
-    """Runs every minute. Row locks with SKIP LOCKED make several schedulers safe."""
+def scheduler_tick(ahead_minutes: int = 0) -> dict[str, int]:
+    """Runs every minute. Row locks with SKIP LOCKED make several schedulers safe.
+
+    A once-a-day caller passes `ahead_minutes`, so work due shortly after the call does not wait another day.
+    """
     now = datetime.now(UTC)
+    due = now + timedelta(minutes=ahead_minutes)
     ran = {"jobs": 0, "sources": 0, "workflows": 0}
     with session_scope() as db:
-        for job in db.scalars(select(ScheduledJob).where(ScheduledJob.enabled.is_(True), ScheduledJob.next_run_at <= now)
+        for job in db.scalars(select(ScheduledJob).where(ScheduledJob.enabled.is_(True), ScheduledJob.next_run_at <= due)
                               .with_for_update(skip_locked=True)):
             job.last_run_at, job.run_count = now, job.run_count + 1
             job.next_run_at = now + timedelta(seconds=job.interval_seconds)
             enqueue(db, job.task)
             ran["jobs"] += 1
         for source in db.scalars(select(DataSource).where(DataSource.enabled.is_(True), DataSource.schedule_minutes.is_not(None),
-                                                          DataSource.next_run_at <= now).with_for_update(skip_locked=True)):
+                                                          DataSource.next_run_at <= due).with_for_update(skip_locked=True)):
             start_source(db, source, trigger="schedule")
             ran["sources"] += 1
         for wf in db.scalars(select(AutomationWorkflow).where(
                 AutomationWorkflow.enabled.is_(True), AutomationWorkflow.trigger == "scheduled",
-                AutomationWorkflow.schedule_minutes.is_not(None), AutomationWorkflow.next_run_at <= now).with_for_update(skip_locked=True)):
+                AutomationWorkflow.schedule_minutes.is_not(None), AutomationWorkflow.next_run_at <= due).with_for_update(skip_locked=True)):
             start_workflow(db, wf, None, user_id=None, trigger="scheduled", idempotency_key=f"sched:{wf.id}:{now:%Y%m%d%H%M}")
             wf.next_run_at = now + timedelta(minutes=wf.schedule_minutes or 60)
             ran["workflows"] += 1

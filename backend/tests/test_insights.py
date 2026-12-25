@@ -166,3 +166,40 @@ def test_neon_pooled_url_uses_the_direct_host():
 
     url = Settings(database_url=" postgresql://u:p@ep-x-1-pooler.c-7.aws.neon.tech/db?sslmode=require\n").database_url
     assert url == "postgresql+psycopg://u:p@ep-x-1.c-7.aws.neon.tech/db?sslmode=require"
+
+
+def test_vercel_needs_only_a_database_url(monkeypatch):
+    from app.core.config import Settings
+
+    for name in ("ENVIRONMENT", "TASK_MODE", "SECRET_KEY", "COOKIE_SECURE", "FRONTEND_URL", "PUBLIC_API_URL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "demo.vercel.app")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db.example.com/x")
+    s = Settings()
+    assert (s.environment, s.task_mode, s.cookie_secure, s.frontend_url) == ("production", "eager", True, "https://demo.vercel.app")
+    assert len(s.secret_key) == 64 and s.secret_key == Settings().secret_key
+    monkeypatch.setenv("SECRET_KEY", "k" * 40)
+    assert Settings().secret_key == "k" * 40
+
+
+def test_cron_requires_its_secret(client, monkeypatch):
+    from app import main
+
+    assert client.get("/api/v1/cron", headers={"Authorization": "Bearer "}).status_code == 401
+    monkeypatch.setattr(main.settings, "cron_secret", "cron-test")
+    assert client.get("/api/v1/cron", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    response = client.get("/api/v1/cron", headers={"Authorization": "Bearer cron-test"})
+    assert response.status_code == 200 and set(response.json()) == {"jobs", "sources", "workflows"}
+
+
+def test_project_dependencies_match_the_lock_file():
+    import re
+    import tomllib
+    from pathlib import Path
+
+    root = Path(__file__).parents[1]
+    project = tomllib.loads((root / "pyproject.toml").read_text())["project"]["dependencies"]
+    lock = set(re.findall(r"^([\w.-]+==[^\s;]+)", (root / "requirements.txt").read_text(), re.M))
+    assert {re.sub(r"\[.*?\]", "", d) for d in project} <= lock
+    assert len(project) == len((root / "requirements.in").read_text().split())

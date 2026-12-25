@@ -1,6 +1,17 @@
 # Deployment
 
-## Option A: one container on Render, database on Neon
+## Option A: Vercel, with Neon
+
+`vercel.json` deploys the frontend and API as one Vercel project. Serverless functions stop after each response, so background work finishes inside the request that starts it (`TASK_MODE=eager`), and Vercel calls `/api/v1/cron` once a day for scheduled jobs. The app applies its other production settings by itself when it runs on Vercel.
+
+1. On [Vercel](https://vercel.com), import this repository. Keep the root directory at the repository root and choose the **Services** framework preset.
+2. Provide `DATABASE_URL`: connect a Neon database under Storage, or add the connection string yourself. The region in `vercel.json` is Singapore (`sin1`); change it if your database is elsewhere.
+3. Optional: add `CRON_SECRET`, a random value. Without it the daily jobs are refused.
+4. Deploy. The build applies migrations and creates the demo data.
+
+Limits: schedules run once a day on the free plan, uploads are limited to 4 MB, and Vercel Services is a beta feature. `SECRET_KEY` is derived from `DATABASE_URL` unless you set it, so changing the database password then also changes the lead webhook secrets. Preview deployments use the same database if they get the same `DATABASE_URL`.
+
+## Option B: one container on Render, database on Neon
 
 The root `Dockerfile` serves the API and frontend, and runs background tasks in the same process. In a local test with a 512 MB limit it used about 160 MB after startup.
 
@@ -16,11 +27,11 @@ Limits of the free plans, checked in December 2026 (they can change):
 - Neon's free plan includes 1 GB of storage and 100 compute hours a month for each project. The scheduler queries the database every minute, so a service that never sleeps would use that up. Move to a paid database if you keep the service awake.
 - Free Redis on Render keeps nothing after a restart. Queued tasks do not depend on it in this mode.
 
-## Option B: Vercel, workers and managed services
+## Option C: workers and managed services
 
 | Part | Host | Start command |
 |---|---|---|
-| Frontend | Vercel, root directory `frontend` | build `npm run build`, output `dist` |
+| Frontend | from `frontend/Dockerfile`, or any static host | build `npm run build`, output `dist` |
 | API | Railway or Render, from `backend/Dockerfile` | the image default |
 | Worker | same image | `celery -A app.workers.celery_app worker --concurrency 4` |
 | Scheduler | same image, exactly one | `celery -A app.workers.celery_app beat --schedule /tmp/beat` |
@@ -28,7 +39,7 @@ Limits of the free plans, checked in December 2026 (they can change):
 | Redis | a managed Redis that allows blocking commands and `noeviction` | |
 
 1. Run `python -m app.cli migrate` as the release or pre-deploy command. Add `seed` once if you want demo data.
-2. Put the API address in `frontend/vercel.json`. Vercel forwards `/api`, so the browser sees one site, cookies work and CORS is not needed.
+2. Forward `/api` from the frontend host to the API, as `frontend/nginx.conf.template` does. Then the browser sees one site, cookies work and CORS is not needed.
 3. Set the variables below on the API, worker and scheduler.
 
 Background workers and always-on services usually need a paid plan. Plan about 512 MB for the API and 1 GB for a worker with 4 processes. In local tests they used about 200 MB and 450 MB.
@@ -40,12 +51,13 @@ Background workers and always-on services usually need a paid plan. Plan about 5
 | `ENVIRONMENT` | `production` |
 | `SECRET_KEY` | random, at least 32 characters; changing it also changes the lead webhook secrets |
 | `DATABASE_URL`, `REDIS_URL` | from the providers |
-| `TASK_MODE` | `celery`, or `inline` for one container |
+| `TASK_MODE` | `celery`, `inline` for one container, or `eager` for serverless functions |
 | `COOKIE_SECURE` | `true` |
 | `FRONTEND_URL`, `PUBLIC_API_URL` | the public https addresses |
 | `CORS_ORIGINS` | only when the browser calls the API on another domain |
 | `ALLOW_REGISTRATION` | `false` to stop new sign-ups |
 | `FORWARDED_ALLOW_IPS` | address of the proxy, or `*` if only the proxy can reach the app |
+| `CRON_SECRET` | random, protects `/api/v1/cron` on hosts without a scheduler |
 | `METRICS_TOKEN` | random, protects `/metrics` |
 
 Real integrations also need `APP_MODE=live`, `LIVE_WORKSPACE_SLUG` and the provider keys. See `.env.example`.

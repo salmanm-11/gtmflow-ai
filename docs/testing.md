@@ -2,8 +2,8 @@
 
 | Check | Result on 25 December 2026 |
 |---|---|
-| Backend tests | 226 passed |
-| Backend coverage | 96.6% (the build fails below 80%) |
+| Backend tests | 229 passed |
+| Backend coverage | 96.7% (the build fails below 80%) |
 | End-to-end tests in a browser | 10 passed against the Docker Compose stack |
 | Ruff, mypy, ESLint, TypeScript | no errors |
 | `pip-audit`, `npm audit` | no known vulnerabilities |

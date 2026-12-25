@@ -1,6 +1,7 @@
 """FastAPI application factory."""
 
 import logging
+import secrets
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -132,6 +133,19 @@ def metrics(request: Request) -> Response:
 
 
 api = APIRouter(prefix="/api/v1")
+
+
+@api.get("/cron", include_in_schema=False)
+def cron(request: Request) -> dict[str, int]:
+    """Runs due jobs on hosts without an always-on scheduler. Vercel sends CRON_SECRET as a bearer token."""
+    expected = f"Bearer {settings.cron_secret}"
+    if not settings.cron_secret or not secrets.compare_digest(request.headers.get("authorization", "").encode(), expected.encode()):
+        raise Unauthorized("A cron secret is required")
+    from app.workers.tasks import scheduler_tick
+
+    return scheduler_tick(ahead_minutes=120)
+
+
 for module in (auth, leads, crm, intelligence, automations, operations, insights):
     api.include_router(module.router)
 app.include_router(api)

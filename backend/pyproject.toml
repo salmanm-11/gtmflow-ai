@@ -1,7 +1,32 @@
 [project]
 name = "gtmflow-backend"
 version = "1.0.0"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
+# Same pins as requirements.txt (a test checks this). Vercel installs from here.
+dependencies = [
+    "fastapi==0.168.4",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "email-validator==2.4.0",
+    "python-multipart==0.0.37",
+    "sqlalchemy==2.1.10",
+    "alembic==1.20.1",
+    "psycopg[binary,pool]==3.3.11",
+    "redis==8.2.1",
+    "celery==5.7.0",
+    "httpx==0.29.0",
+    "google-genai==3.12.0",
+    "langgraph==1.3.6",
+    "pandas==3.1.2",
+    "rapidfuzz==4.0.1",
+    "argon2-cffi==25.1.0",
+    "prometheus-client==0.27.0",
+    "langgraph-checkpoint-postgres==3.3.0",
+]
+
+[tool.vercel.scripts]
+build = "python -m app.cli migrate seed"
 
 [tool.ruff]
 line-length = 190

@@ -1,7 +1,9 @@
 """Application settings. Every secret comes from the environment, never from code."""
 
+import hashlib
+import os
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -53,9 +55,25 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
     metrics_token: str = ""
+    cron_secret: str = ""  # protects /api/v1/cron, which replaces the scheduler on serverless hosts
     static_dir: str = ""  # serve the built frontend from this folder (single-service deployments)
     max_upload_mb: int = 10
     max_import_rows: int = Field(default=50_000, ge=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _vercel_defaults(cls, data: dict[str, Any]) -> dict[str, Any]:
+        """On Vercel, only DATABASE_URL has to be set. Explicit settings still win."""
+        if not os.environ.get("VERCEL"):
+            return data
+        site = f"https://{os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') or os.environ.get('VERCEL_URL', 'localhost')}"
+        defaults: dict[str, Any] = {
+            "environment": "production", "task_mode": "eager", "cookie_secure": True, "db_pool_size": 3,
+            "frontend_url": site, "public_api_url": site, "max_upload_mb": 4,  # Vercel rejects larger requests
+        }
+        if url := data.get("database_url"):  # the URL holds a random password, so the derived key is secret and stable
+            defaults["secret_key"] = hashlib.sha256(f"gtmflow-secret-key:{url}".encode()).hexdigest()
+        return defaults | {k: v for k, v in data.items() if v != ""}
 
     @field_validator("database_url")
     @classmethod

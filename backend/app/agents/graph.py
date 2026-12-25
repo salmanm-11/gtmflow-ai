@@ -229,7 +229,7 @@ def build_graph() -> StateGraph:
 
 @lru_cache
 def _pool() -> Any:
-    return ConnectionPool(get_settings().psycopg_url, min_size=0, max_size=6, open=True,
+    return ConnectionPool(get_settings().psycopg_url, min_size=0, max_size=6, open=True, check=ConnectionPool.check_connection,
                           kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row})
 
 
